@@ -39,7 +39,9 @@ static Window *s_window;
 static TextLayer *s_time_layer;
 static TextLayer *s_zone_layer;
 static TextLayer *s_corner_layers[4]; // TL, TR, BL, BR
+static GFont s_font_time;
 static GFont s_font_zone;
+static GFont s_font_corner;
 
 static char s_time_buf[6];   // "HH:MM"
 static char s_zone_buf[8];   // "Zone X" or ""
@@ -234,13 +236,13 @@ static void prv_window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
   GRect bounds = layer_get_bounds(root);
 
-  GFont font_time = fonts_get_system_font(FONT_KEY_LECO_42_NUMBERS);
-  GFont font_corner = fonts_get_system_font(FONT_KEY_LECO_20_BOLD_NUMBERS);
+  s_font_time = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CHAKRA_PETCH_BOLD_42));
   s_font_zone = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CHAKRA_PETCH_BOLD_26));
+  s_font_corner = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CHAKRA_PETCH_BOLD_20));
 
   // Time layer — centered
   s_time_layer = text_layer_create(GRect(0, bounds.size.h / 2 - 32, bounds.size.w, 50));
-  text_layer_set_font(s_time_layer, font_time);
+  text_layer_set_font(s_time_layer, s_font_time);
   text_layer_set_text_alignment(s_time_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_time_layer, GColorClear);
   text_layer_set_text_color(s_time_layer, GColorBlack);
@@ -268,7 +270,7 @@ static void prv_window_load(Window *window) {
     s_corner_layers[i] = text_layer_create(
       GRect(CORNER_MARGIN_X, y_positions[i], bounds.size.w - 2 * CORNER_MARGIN_X, 28)
     );
-    text_layer_set_font(s_corner_layers[i], font_corner);
+    text_layer_set_font(s_corner_layers[i], s_font_corner);
     text_layer_set_text_alignment(s_corner_layers[i], aligns[i]);
     text_layer_set_background_color(s_corner_layers[i], GColorClear);
     text_layer_set_text_color(s_corner_layers[i], GColorBlack);
@@ -290,7 +292,9 @@ static void prv_window_unload(Window *window) {
   for (int i = 0; i < 4; i++) {
     text_layer_destroy(s_corner_layers[i]);
   }
+  fonts_unload_custom_font(s_font_time);
   fonts_unload_custom_font(s_font_zone);
+  fonts_unload_custom_font(s_font_corner);
 }
 
 // --- Init / Deinit ---
