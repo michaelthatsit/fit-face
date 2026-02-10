@@ -33,7 +33,14 @@
       "CornerBottomRight"
     ],
     "resources": {
-      "media": []
+      "media": [
+        {
+          "type": "font",
+          "name": "CHAKRA_PETCH_BOLD_26",
+          "file": "chakra-petch-bold.ttf",
+          "characterRegex": "[ZONE 0-9]"
+        }
+      ]
     }
   }
 }

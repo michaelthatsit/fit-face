@@ -39,6 +39,7 @@ static Window *s_window;
 static TextLayer *s_time_layer;
 static TextLayer *s_zone_layer;
 static TextLayer *s_corner_layers[4]; // TL, TR, BL, BR
+static GFont s_font_zone;
 
 static char s_time_buf[6];   // "HH:MM"
 static char s_zone_buf[8];   // "Zone X" or ""
@@ -235,7 +236,7 @@ static void prv_window_load(Window *window) {
 
   GFont font_time = fonts_get_system_font(FONT_KEY_LECO_42_NUMBERS);
   GFont font_corner = fonts_get_system_font(FONT_KEY_LECO_20_BOLD_NUMBERS);
-  GFont font_zone = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
+  s_font_zone = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CHAKRA_PETCH_BOLD_26));
 
   // Time layer — centered
   s_time_layer = text_layer_create(GRect(0, bounds.size.h / 2 - 32, bounds.size.w, 50));
@@ -247,7 +248,7 @@ static void prv_window_load(Window *window) {
 
   // Zone label — below time
   s_zone_layer = text_layer_create(GRect(0, bounds.size.h / 2 + 16, bounds.size.w, 28));
-  text_layer_set_font(s_zone_layer, font_zone);
+  text_layer_set_font(s_zone_layer, s_font_zone);
   text_layer_set_text_alignment(s_zone_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_zone_layer, GColorClear);
   text_layer_set_text_color(s_zone_layer, GColorBlack);
@@ -289,6 +290,7 @@ static void prv_window_unload(Window *window) {
   for (int i = 0; i < 4; i++) {
     text_layer_destroy(s_corner_layers[i]);
   }
+  fonts_unload_custom_font(s_font_zone);
 }
 
 // --- Init / Deinit ---
