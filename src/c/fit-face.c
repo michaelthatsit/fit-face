@@ -179,7 +179,7 @@ static void prv_update_display(void) {
   window_set_background_color(s_window, prv_zone_color(s_current_zone));
 
   // Zone label
-  snprintf(s_zone_buf, sizeof(s_zone_buf), "Zone %d", s_current_zone);
+  snprintf(s_zone_buf, sizeof(s_zone_buf), "ZONE %d", s_current_zone);
   text_layer_set_text(s_zone_layer, s_zone_buf);
 
   // Corner data
