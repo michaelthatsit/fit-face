@@ -1,0 +1,39 @@
+{
+  "name": "fit-face",
+  "author": "MakeAwesomeHappen",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {
+    "@rebble/clay": "^1.0.6"
+  },
+  "pebble": {
+    "displayName": "Fit Face",
+    "uuid": "24fbec4f-d5c1-4aeb-96c6-0a7ed8a5c432",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "capabilities": [
+      "health",
+      "configurable"
+    ],
+    "messageKeys": [
+      "Age",
+      "VibrateOnZoneChange",
+      "CornerTopLeft",
+      "CornerTopRight",
+      "CornerBottomLeft",
+      "CornerBottomRight"
+    ],
+    "resources": {
+      "media": []
+    }
+  }
+}
