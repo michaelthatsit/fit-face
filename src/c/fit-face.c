@@ -39,12 +39,10 @@ static Window *s_window;
 static TextLayer *s_time_layer;
 static TextLayer *s_zone_layer;
 static TextLayer *s_corner_layers[4]; // TL, TR, BL, BR
-static GFont s_font_time;
-static GFont s_font_zone;
-static GFont s_font_corner;
+static GFont s_font_zone_text;        // Chakra Petch for "ZONE"
 
 static char s_time_buf[6];   // "HH:MM"
-static char s_zone_buf[8];   // "Zone X" or ""
+static char s_zone_buf[8]; // "ZONE 0"
 static char s_corner_bufs[4][16];
 
 // --- Zone Colors ---
@@ -131,7 +129,7 @@ static void prv_format_corner(int corner_type, char *buf, size_t buf_size) {
       snprintf(buf, buf_size, "%d", steps);
       break;
     }
-    case 3: { // Distance (miles, no unit label — LECO font is numbers-only)
+    case 3: { // Distance (miles)
       int meters = (int)health_service_sum_today(HealthMetricWalkedDistanceMeters) - s_baseline_distance;
       if (meters < 0) meters = 0;
       if (meters >= 1000) {
@@ -158,9 +156,16 @@ static void prv_health_timer_callback(void *data) {
   // Calculate zone
   int new_zone = prv_hr_zone(s_current_hr);
 
-  // Zone change vibration
-  if (new_zone != s_current_zone && s_current_zone != 0 && s_settings.vibrate_on_zone_change) {
-    vibes_short_pulse();
+  // Zone change vibration — vibrate N times for zone N
+  if (new_zone != s_current_zone && new_zone >= 1 && s_settings.vibrate_on_zone_change) {
+    // Pattern: [vib, pause, vib, pause, ...] — N vibrations
+    uint32_t segments[10]; // max 5 vibes * 2 segments each
+    int count = new_zone * 2 - 1; // N vibes + (N-1) pauses
+    for (int i = 0; i < count; i++) {
+      segments[i] = (i % 2 == 0) ? 200 : 150; // 200ms vibe, 150ms pause
+    }
+    VibePattern pattern = { .durations = segments, .num_segments = count };
+    vibes_enqueue_custom_pattern(pattern);
   }
   s_current_zone = new_zone;
 
@@ -236,27 +241,25 @@ static void prv_window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
   GRect bounds = layer_get_bounds(root);
 
-  s_font_time = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CHAKRA_PETCH_BOLD_42));
-  s_font_zone = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CHAKRA_PETCH_BOLD_26));
-  s_font_corner = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CHAKRA_PETCH_BOLD_20));
+  s_font_zone_text = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CHAKRA_PETCH_BOLD_26));
 
-  // Time layer — centered
+  // Time layer — centered, LECO 42
   s_time_layer = text_layer_create(GRect(0, bounds.size.h / 2 - 32, bounds.size.w, 50));
-  text_layer_set_font(s_time_layer, s_font_time);
+  text_layer_set_font(s_time_layer, fonts_get_system_font(FONT_KEY_LECO_42_NUMBERS));
   text_layer_set_text_alignment(s_time_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_time_layer, GColorClear);
   text_layer_set_text_color(s_time_layer, GColorBlack);
   layer_add_child(root, text_layer_get_layer(s_time_layer));
 
-  // Zone label — below time
-  s_zone_layer = text_layer_create(GRect(0, bounds.size.h / 2 + 16, bounds.size.w, 28));
-  text_layer_set_font(s_zone_layer, s_font_zone);
+  // Zone label — centered, Chakra Petch
+  s_zone_layer = text_layer_create(GRect(0, bounds.size.h / 2 + 18, bounds.size.w, 32));
+  text_layer_set_font(s_zone_layer, s_font_zone_text);
   text_layer_set_text_alignment(s_zone_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_zone_layer, GColorClear);
   text_layer_set_text_color(s_zone_layer, GColorBlack);
   layer_add_child(root, text_layer_get_layer(s_zone_layer));
 
-  // Corner layers: TL, TR, BL, BR
+  // Corner layers: TL, TR, BL, BR — LECO 26
   GTextAlignment aligns[4] = {
     GTextAlignmentLeft, GTextAlignmentRight,
     GTextAlignmentLeft, GTextAlignmentRight
@@ -270,7 +273,7 @@ static void prv_window_load(Window *window) {
     s_corner_layers[i] = text_layer_create(
       GRect(CORNER_MARGIN_X, y_positions[i], bounds.size.w - 2 * CORNER_MARGIN_X, 28)
     );
-    text_layer_set_font(s_corner_layers[i], s_font_corner);
+    text_layer_set_font(s_corner_layers[i], fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM));
     text_layer_set_text_alignment(s_corner_layers[i], aligns[i]);
     text_layer_set_background_color(s_corner_layers[i], GColorClear);
     text_layer_set_text_color(s_corner_layers[i], GColorBlack);
@@ -292,9 +295,7 @@ static void prv_window_unload(Window *window) {
   for (int i = 0; i < 4; i++) {
     text_layer_destroy(s_corner_layers[i]);
   }
-  fonts_unload_custom_font(s_font_time);
-  fonts_unload_custom_font(s_font_zone);
-  fonts_unload_custom_font(s_font_corner);
+  fonts_unload_custom_font(s_font_zone_text);
 }
 
 // --- Init / Deinit ---

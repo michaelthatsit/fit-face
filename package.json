@@ -36,21 +36,9 @@
       "media": [
         {
           "type": "font",
-          "name": "CHAKRA_PETCH_BOLD_42",
-          "file": "chakra-petch-bold.ttf",
-          "characterRegex": "[0-9:]"
-        },
-        {
-          "type": "font",
           "name": "CHAKRA_PETCH_BOLD_26",
           "file": "chakra-petch-bold.ttf",
-          "characterRegex": "[ZONE 0-9 ]"
-        },
-        {
-          "type": "font",
-          "name": "CHAKRA_PETCH_BOLD_20",
-          "file": "chakra-petch-bold.ttf",
-          "characterRegex": "[0-9:.]"
+          "characterRegex": "[ZONE 0-9]"
         }
       ]
     }
