@@ -1,9 +1,13 @@
 {
   "name": "fit-face",
-  "author": "MakeAwesomeHappen",
-  "version": "1.0.0",
+  "author": "Michael, that's it",
+  "version": "1.2.0",
   "keywords": [
-    "pebble-app"
+    "pebble-app",
+    "pebble-watchface",
+    "workout",
+    "health",
+    "fitness"
   ],
   "private": true,
   "dependencies": {
@@ -15,6 +19,7 @@
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
+      "diorite",
       "emery"
     ],
     "watchapp": {

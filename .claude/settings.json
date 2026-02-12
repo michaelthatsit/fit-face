@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(CFLAGS=\"-DDEMO_ZONE=2\" pebble build:*)"
+    ]
+  }
+}

@@ -1,5 +1,9 @@
 #include <pebble.h>
 
+// --- Demo Mode ---
+// Build with -DDEMO_ZONE=N (0-5) to show dummy data for screenshots
+// e.g. pebble build -- -DDEMO_ZONE=3
+
 // --- Settings ---
 
 #define SETTINGS_KEY 1
@@ -143,6 +147,22 @@ static void prv_format_corner(int corner_type, char *buf, size_t buf_size) {
 }
 
 static void prv_health_timer_callback(void *data) {
+#ifdef DEMO_ZONE
+  // Demo mode: inject fake data for screenshots
+  s_current_zone = DEMO_ZONE;
+  // Fake HR values per zone (age 30, max HR ~187)
+  static const int demo_hr[] = {62, 98, 118, 137, 156, 174};
+  s_current_hr = demo_hr[DEMO_ZONE];
+  // Fake zone times (seconds spent in current zone)
+  if (DEMO_ZONE >= 1 && DEMO_ZONE <= 5) {
+    static const int demo_zt[] = {0, 97, 143, 82, 64, 38}; // 1:37, 2:23, 1:22, 1:04, 0:38
+    s_zone_seconds[DEMO_ZONE - 1] = demo_zt[DEMO_ZONE];
+  }
+  // Fake steps/distance — override baseline so corners show these values
+  s_baseline_set = true;
+  s_baseline_steps = (int)health_service_sum_today(HealthMetricStepCount) - (1247 + DEMO_ZONE * 800);
+  s_baseline_distance = (int)health_service_sum_today(HealthMetricWalkedDistanceMeters) - (402 + DEMO_ZONE * 500);
+#else
   // Set baseline on first poll
   if (!s_baseline_set) {
     s_baseline_steps = (int)health_service_sum_today(HealthMetricStepCount);
@@ -173,6 +193,7 @@ static void prv_health_timer_callback(void *data) {
   if (s_current_zone >= 1 && s_current_zone <= 5) {
     s_zone_seconds[s_current_zone - 1]++;
   }
+#endif
 
   prv_update_display();
 
@@ -183,8 +204,10 @@ static void prv_health_timer_callback(void *data) {
 // --- Display Update ---
 
 static void prv_update_display(void) {
-  // Background color
+  // Background color (skip on B&W displays)
+#if defined(PBL_COLOR)
   window_set_background_color(s_window, prv_zone_color(s_current_zone));
+#endif
 
   // Zone label
   snprintf(s_zone_buf, sizeof(s_zone_buf), "ZONE %d", s_current_zone);
@@ -264,16 +287,26 @@ static void prv_window_load(Window *window) {
     GTextAlignmentLeft, GTextAlignmentRight,
     GTextAlignmentLeft, GTextAlignmentRight
   };
+  GFont corner_font;
+  int corner_h;
+#if defined(PBL_PLATFORM_DIORITE)
+  corner_font = fonts_get_system_font(FONT_KEY_LECO_20_BOLD_NUMBERS);
+  corner_h = 22;
+#else
+  corner_font = fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM);
+  corner_h = 28;
+#endif
+
   int y_positions[4] = {
     CORNER_MARGIN_Y, CORNER_MARGIN_Y,
-    bounds.size.h - 28 - CORNER_MARGIN_Y, bounds.size.h - 28 - CORNER_MARGIN_Y
+    bounds.size.h - corner_h - CORNER_MARGIN_Y, bounds.size.h - corner_h - CORNER_MARGIN_Y
   };
 
   for (int i = 0; i < 4; i++) {
     s_corner_layers[i] = text_layer_create(
-      GRect(CORNER_MARGIN_X, y_positions[i], bounds.size.w - 2 * CORNER_MARGIN_X, 28)
+      GRect(CORNER_MARGIN_X, y_positions[i], bounds.size.w - 2 * CORNER_MARGIN_X, corner_h)
     );
-    text_layer_set_font(s_corner_layers[i], fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM));
+    text_layer_set_font(s_corner_layers[i], corner_font);
     text_layer_set_text_alignment(s_corner_layers[i], aligns[i]);
     text_layer_set_background_color(s_corner_layers[i], GColorClear);
     text_layer_set_text_color(s_corner_layers[i], GColorBlack);

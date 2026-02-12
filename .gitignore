@@ -1,0 +1,30 @@
+# Build outputs
+build/
+
+# Node modules
+node_modules/
+
+# Python virtual environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Pebble SDK cache
+.pebble-sdk/
+
+# Editor/IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+.lock-waf_darwin_build
